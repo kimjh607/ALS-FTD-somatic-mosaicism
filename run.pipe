@@ -1,0 +1,198 @@
+#!/bin/bash
+
+# softwares version
+#star: 2.5.4a
+#samtools: 0.1.19
+#bedtools: 2.23.0
+#picard: 1.138
+#gatk: 3.6
+#annovar: 2015Mar22
+
+function generate_index
+{
+	mkdir -p ${REFERENCE_DIR}/human_v38/human_v38_STAR_index10_gencode39
+		
+	STAR-2.5.4a --runThreadN ${THREAD_NUM} --genomeDir ${REFERENCE_DIR}/human_v38/human_v38_STAR_index10_gencode39 --runMode genomeGenerate --genomeFastaFiles ${REFERENCE_DIR}/human_v38/human_v38.fasta --genomeSAindexNbases 10 --sjdbGTFfile ${REFERENCE_DIR}/human_gene_gencode39.b38.gtf --sjdbOverhang 150
+	
+	samtools faidx ${REFERENCE_DIR}/human_v38/human_v38.fasta
+	run_picard.sh CreateSequenceDictionary REFERENCE=${REFERENCE_DIR}/human_v38/human_v38.fasta OUTPUT=${REFERENCE_DIR}/human_v38/human_v38.dict
+}
+
+function bam_to_fastq
+{
+	mkdir -p rnaseq/fastq
+	
+	run_picard.sh SortSam INPUT=rnaseq/bam_raw/${PROJECT_NAME}.bam OUTPUT=rnaseq/fastq/${PROJECT_NAME}.name_sorted.bam SORT_ORDER=queryname VALIDATION_STRINGENCY=SILENT
+	run_picard.sh SamToFastq INPUT=rnaseq/fastq/${PROJECT_NAME}.name_sorted.bam F=rnaseq/fastq/${PROJECT_NAME}_1.fastq F2=rnaseq/fastq/${PROJECT_NAME}_2.fastq VALIDATION_STRINGENCY=LENIENT
+	cat rnaseq/fastq/${PROJECT_NAME}_1.fastq | gzip > rnaseq/fastq/${PROJECT_NAME}_1.fastq.gz
+	cat rnaseq/fastq/${PROJECT_NAME}_2.fastq | gzip > rnaseq/fastq/${PROJECT_NAME}_2.fastq.gz
+	rm -f rnaseq/fastq/${PROJECT_NAME}.name_sorted.bam rnaseq/fastq/${PROJECT_NAME}_1.fastq rnaseq/fastq/${PROJECT_NAME}_2.fastq
+}
+
+function STAR_two_pass_new
+{
+	SP_set REFERENCE_DIR="/home/yh174/reference"
+	
+	mkdir -p rnaseq/STAR
+	
+	mkdir -p rnaseq/STAR/${PROJECT_NAME}
+	STAR-2.5.4a --runThreadN ${THREAD_NUM} --twopassMode Basic --outSAMattributes All --outSAMtype BAM Unsorted --readFilesCommand zcat --genomeDir ${REFERENCE_DIR}/human_v38/human_v38_STAR_index10_gencode39 --readFilesIn rnaseq/fastq/${PROJECT_NAME}_1.fastq.gz rnaseq/fastq/${PROJECT_NAME}_2.fastq.gz --outFileNamePrefix rnaseq/STAR/${PROJECT_NAME}/
+}
+
+function read_filter_pre
+{
+	mkdir -p rnaseq/Picard
+	
+	# remove duplicated reads
+	run_picard.sh AddOrReplaceReadGroups INPUT=rnaseq/STAR/${PROJECT_NAME}/Aligned.out.bam OUTPUT=rnaseq/Picard/${PROJECT_NAME}.sorted.bam SO=coordinate ID=${PROJECT_NAME} LB=unknown PL=illumina SM=${PROJECT_NAME} PU=unknown
+	run_picard.sh MarkDuplicates INPUT=rnaseq/Picard/${PROJECT_NAME}.sorted.bam OUTPUT=rnaseq/Picard/${PROJECT_NAME}.masked.bam M=rnaseq/Picard/${PROJECT_NAME}.matrix REMOVE_DUPLICATES=true AS=true VALIDATION_STRINGENCY=SILENT
+	samtools view rnaseq/Picard/${PROJECT_NAME}.masked.bam -h | awk '($0~"^@"||$3~"^chr[0-9MXY]+$") && (!/^@SQ\tSN:K+/) && (!/^@SQ\tSN:M+/) && (!/^@SQ\tSN:J+/) && (!/^@SQ\tSN:G+/)' | samtools view -Sb - > rnaseq/Picard/${PROJECT_NAME}.filtered.bam
+	samtools index rnaseq/Picard/${PROJECT_NAME}.filtered.bam
+}
+
+function read_process
+{
+	SP_set REFERENCE_DIR="/home/yh174/reference"
+	
+	mkdir -p rnaseq/GATK
+	
+	# split'N'Trim and mapping quality reassignment
+	run_gatk_3.6.sh -T SplitNCigarReads -R ${REFERENCE_DIR}/human_v38/human_v38.fasta -I rnaseq/Picard/${PROJECT_NAME}.filtered.bam -o rnaseq/GATK/${PROJECT_NAME}.split.bam -rf ReassignOneMappingQuality -RMQF 255 -RMQT 60 -U ALLOW_N_CIGAR_READS	
+}
+
+function local_realignment
+{
+	SP_set REFERENCE_DIR="/home/yh174/reference"
+	
+	# local realignment
+	run_gatk_3.6.sh -T RealignerTargetCreator -nt ${THREAD_NUM} -R ${REFERENCE_DIR}/human_v38/human_v38.fasta -I rnaseq/GATK/${PROJECT_NAME}.split.bam -o rnaseq/GATK/${PROJECT_NAME}.intervals
+	run_gatk_3.6.sh -T IndelRealigner -R ${REFERENCE_DIR}/human_v38/human_v38.fasta -I rnaseq/GATK/${PROJECT_NAME}.split.bam -targetIntervals rnaseq/GATK/${PROJECT_NAME}.intervals -o rnaseq/GATK/${PROJECT_NAME}.realigned.bam
+}
+
+function read_recalibration
+{
+	SP_set REFERENCE_DIR="/home/yh174/reference"
+	
+	# reads recalibration
+	run_gatk_3.6.sh -T BaseRecalibrator -R ${REFERENCE_DIR}/human_v38/human_v38.fasta -I rnaseq/GATK/${PROJECT_NAME}.realigned.bam -knownSites ${REFERENCE_DIR}/dbsnp_138.b38.vcf -o rnaseq/GATK/${PROJECT_NAME}.recal_data.grp
+	run_gatk_3.6.sh -T PrintReads -nct ${THREAD_NUM} -R ${REFERENCE_DIR}/human_v38/human_v38.fasta -I rnaseq/GATK/${PROJECT_NAME}.realigned.bam -BQSR rnaseq/GATK/${PROJECT_NAME}.recal_data.grp -o rnaseq/GATK/${PROJECT_NAME}.BQSR.bam
+}
+
+function read_filter_post
+{
+	mkdir -p rnaseq/bam_ready
+	
+	# remove improper-paired and multiple-hit reads
+	samtools view -f 2 -F 768 -h rnaseq/GATK/${PROJECT_NAME}.BQSR.bam | samtools view -Sb - > rnaseq/bam_ready/${PROJECT_NAME}.final.bam
+	samtools index rnaseq/bam_ready/${PROJECT_NAME}.final.bam
+}
+
+function read_summary
+{
+	SP_set REFERENCE_DIR="/home/yh174/reference"
+	
+	mkdir -p rnaseq/coverageBed
+	
+	coverageBed -abam rnaseq/bam_ready/${PROJECT_NAME}.final.bam -b ${REFERENCE_DIR}/human_gene_gencode19.hg38.exon.bed -hist | awk '$1=="all"' > rnaseq/coverageBed/${PROJECT_NAME}.tsv
+}
+
+function run_MosaicHunter_split
+{
+	SP_set REFERENCE_DIR="/home/yh174/reference"
+	SP_set MOSAICHUNTER_DIR="/home/yh174/tools/MosaicHunter_new"
+	SP_set ERROR_PRONE_BED="/home/yh174/reference/error_prone_bed/FSJ-M_XHX-F_ACC1-blood_PE.overlap.singularAF.bed"
+	SP_set SEX="F"
+	SP_set START_CHR=1
+	SP_set END_CHR=22
+	
+	mkdir -p rnaseq/MosaicHunter
+	mkdir -p rnaseq/MosaicHunter/${PROJECT_NAME}
+	
+	SP_for_parallel _num={${START_CHR}..${END_CHR}} X Y
+	{	
+		java -Xmx32G -jar ${MOSAICHUNTER_DIR}/build/mosaichunter.jar -C ${MOSAICHUNTER_CONFIG} -P input_file=rnaseq/bam_ready/${PROJECT_NAME}.final.bam -P mosaic_filter.sex=${SEX} -P output_dir=${OUTPUT_DIR}/chr${_num} -P common_site_filter.bed_file=${ERROR_PRONE_BED} -P valid_references="chr${_num}"
+		rm -f ${OUTPUT_DIR}/${_num}/misaligned_reads_filter.psl
+	}
+	for i in {${START_CHR}..${END_CHR}} X Y; do cat ${OUTPUT_DIR}/chr$i/final.passed.tsv; done > ${OUTPUT_DIR}/final.passed.tsv
+}
+
+function run_ANNOVAR
+{
+	mkdir -p ${OUTPUT_DIR}/ANNOVAR
+	
+	awk '{OFS="\t"; if($3==$7){alt=$9} if($3==$9){alt=$7} print $1,$2,$2,$3,alt}' ${INPUT_FILE} > ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.input
+	annotate_variation.pl --geneanno --dbtype refgene --buildver hg38 --outfile ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME} ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.input ${REFERENCE_DIR}/human_annovar/
+	annotate_variation.pl --filter --dbtype 1000g2015aug_all --buildver hg38 --outfile ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME} ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.input ${REFERENCE_DIR}/human_annovar/
+	annotate_variation.pl --filter --dbtype gnomad_exome --buildver hg38 --outfile ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME} ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.input ${REFERENCE_DIR}/human_annovar/
+	annotate_variation.pl --filter --dbtype esp6500siv2_all --buildver hg38 --outfile ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME} ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.input ${REFERENCE_DIR}/human_annovar/
+	annotate_variation.pl --filter --dbtype exac03 --buildver hg38 --outfile ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME} ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.input ${REFERENCE_DIR}/human_annovar/
+	annotate_variation.pl --filter --dbtype ljb26_all -otherinfo --buildver hg38 --outfile ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME} ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.input ${REFERENCE_DIR}/human_annovar/
+	annotate_variation.pl --filter --dbtype cosmic70 --buildver hg38 --outfile ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME} ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.input ${REFERENCE_DIR}/human_annovar/
+	rm -f ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.log
+	
+	cat ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.hg38_exac03_filtered ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.hg38_esp6500siv2_all_filtered ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.hg38_ALL.sites.2015_08_filtered ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.hg38_gnomad_exome_filtered | sort | uniq -c | awk '{if($1>=4){print $2"\t"$3}}' > ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.tmp
+	myjoin -F1,2 -f3,4 <(myjoin -m -F1,2 -f1,2 ${INPUT_FILE} <(myjoin -m -F1,2 -f4,6 ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.tmp ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.exonic_variant_function | cut -f1,2) | cut -f1-24) ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.hg38_cosmic70_dropped | awk '{if($1=="="){i=2;while(i<=NF-7){printf $i"\t";i++}print $(NF-5)}if($1=="+"){i=2;while(i<=NF-1){printf $i"\t";i++}print $NF}}' > ${OUTPUT_DIR}/final.annovar_filtered.tsv
+	rm -f ${OUTPUT_DIR}/ANNOVAR/${PROJECT_NAME}.tmp
+}
+
+function pileup_filter_als
+{
+	cat ${INPUT_BED} | while read chr start end; do cat ${ID_LIST} | cut -f1 | sort | uniq | while read f; do samtools mpileup -s -B -Q 0 -q 0 -d 10000 -f ${REFERENCE_DIR}/human_v38/human_v38.fasta rnaseq/bam_ready/$f.final.bam -r $chr:$end-$end | pileup_filter.pl --minbasequal=0 --minmapqual=0 --asciibase=33 | awk '{OFS="\t"; print $1,$2-1,$2,$3,$12,$15,$16.$17,$18.$19,$20.$21}' | sed -e 's/|/~/g' | mosaicHunterR.pl | cut -f3- | awk -v name=$f '{OFS="\t"; print name,$0}'; done > ${OUTPUT_DIR}/$chr"_"$end.tsv; done
+}
+
+function sum_run # run for each sample
+{
+	SP_set THREAD_NUM=1
+
+	SP_run bam_to_fastq PROJECT_NAME=${PROJECT_NAME}
+	SP_run STAR_two_pass_new PROJECT_NAME=${PROJECT_NAME} THREAD_NUM=${THREAD_NUM}
+	SP_run read_filter_pre PROJECT_NAME=${PROJECT_NAME}
+	SP_run read_process PROJECT_NAME=${PROJECT_NAME}
+	SP_run local_realignment PROJECT_NAME=${PROJECT_NAME} THREAD_NUM=${THREAD_NUM}
+	SP_run read_recalibration PROJECT_NAME=${PROJECT_NAME} THREAD_NUM=${THREAD_NUM}
+	SP_run read_filter_post PROJECT_NAME=${PROJECT_NAME}
+	SP_run read_summary PROJECT_NAME=${PROJECT_NAME}
+	
+	SP_run run_MosaicHunter_split PROJECT_NAME=${PROJECT_NAME} OUTPUT_DIR=rnaseq/MosaicHunter/${PROJECT_NAME} MOSAICHUNTER_CONFIG=MosaicHunter_config/RNA.properties
+	cat rnaseq/MosaicHunter/${PROJECT_NAME}/final.passed.tsv | awk '$3==$7||$3==$9' | awk '$11~"N/A"&&$11~"1.0"' > rnaseq/MosaicHunter/${PROJECT_NAME}/final.clean.tsv
+	SP_run run_ANNOVAR INPUT_FILE=rnaseq/MosaicHunter/${PROJECT_NAME}/final.clean.tsv OUTPUT_DIR=rnaseq/MosaicHunter/${PROJECT_NAME} PROJECT_NAME=${PROJECT_NAME}
+	awk '{OFS="\t"; print $1,$2-1,$2}' rnaseq/MosaicHunter/${PROJECT_NAME}/final.annovar_filtered.tsv > rnaseq/MosaicHunter/${PROJECT_NAME}/final.annovar_filtered.bed
+	run_gatk_3.6.sh -T GenotypeGVCFs -R ${REFERENCE_DIR}/human_v38/human_v38.fasta -V genome/HaplotypeCaller/${PROJECT_NAME}.raw.vcf.gz -o rnaseq/MosaicHunter/${PROJECT_NAME}/final.annovar_filtered.vcf -allSites -L rnaseq/MosaicHunter/${PROJECT_NAME}/final.annovar_filtered.bed
+	my_join.pl -F1,2 -f1,2 -a rnaseq/MosaicHunter/${PROJECT_NAME}/final.annovar_filtered.tsv -b rnaseq/MosaicHunter/${PROJECT_NAME}/final.annovar_filtered.vcf | awk '$NF!~"0/1"&&$NF!~"1/1"&&$NF!~/\.\/\./' > rnaseq/MosaicHunter/${PROJECT_NAME}/final.wgs_filtered.tsv
+}
+
+function summary_als # run after all samples done with sum_run
+{
+	mkdir -p summary
+	
+	mkdir -p candidate_check
+	mkdir -p candidate_check/temp
+	mkdir -p candidate_check/pileup
+	
+	ls rnaseq/MosaicHunter/*/final.wgs_filtered.tsv | while read f; do cat $f | awk '$1~/[0-9]/' | awk '{if($3==$7){if($3!="A"||$9!="G"){print $0}} if($3==$9){if($3!="A"||$7!="G"){print $0}}}' | awk '{if($3==$7){if($3!="T"||$9!="C"){print $0}} if($3==$9){if($3!="T"||$7!="C"){print $0}}}' | awk -v name=$f '{OFS="\t"; split(name,a,"/"); print $1,$2,$3,$4,$7,$8,$9,$10,a[3]}'; done > summary/als_strict.mosaic.raw
+	ls rnaseq/MosaicHunter/*/final.wgs_filtered.tsv | while read f; do cat $f | awk '$1~/[0-9]/' | awk '{if($3==$7){if($3=="A"&&$9=="G"){print $0}} if($3==$9){if($3=="A"&&$7=="G"){print $0}} if($3==$7){if($3=="T"&&$9=="C"){print $0}} if($3==$9){if($3=="T"&&$7=="C"){print $0}}}' | awk -v name=$f '{OFS="\t"; split(name,a,"/"); print $1,$2,$3,$4,$7,$8,$9,$10,a[3]}'; done > summary/als_strict.editing.raw
+	
+	cat summary/als_strict.mosaic.raw summary/als_strict.editing.raw | awk '{OFS="\t"; print $1,$2-1,$2}' | sort | uniq > candidate_check/als.all_candidate.bed
+	split -l 50 --suffix-length=3 --numeric-suffixes=1 candidate_check/als.all_candidate.bed candidate_check/temp/als.bed.
+	
+	# waiting for jobs to be done
+	ls candidate_check/temp | while read f; do sbatch -c 1 -t 5-00:00 -p medium --mem=20G --wrap='seqpipe -m ../run.pipe pileup_filter_als INPUT_BED=candidate_check/temp/'$f' OUTPUT_DIR=candidate_check/pileup ID_LIST=als.id' -J $f; done
+	
+	cat candidate_check/als.all_candidate.bed | cut -f1,3 | while read chr end; do echo $chr; echo $end; myjoin -m -F1 candidate_check/pileup/$chr"_"$end.tsv -f1 als.id | awk '$8<-1.3&&$6>1' | cut -f16 | sort | uniq | wc -l; myjoin -m -F1 candidate_check/pileup/$chr"_"$end.tsv -f1 als.id | cut -f16 | sort | uniq | wc -l; awk '$5+$6+$7>=10' candidate_check/pileup/$chr"_"$end.tsv | wc -l; done | paste - - - - - > candidate_check/als.all_candidate.summary
+	
+	my.grep -k 1,2 -c 1,2 -q <(awk '$3<3&&$5>100' candidate_check/als.all_candidate.summary) -f <(awk '{OFS="\t";if($3==$5){alt=$7}if($3==$7){alt=$5}print $1,$2,alt}' summary/als_strict.mosaic.raw) | sort -k1,1n -k2,2n | uniq | while read chr end alt; do grep -v -f als.excluded.id candidate_check/pileup/$chr"_"$end.tsv | awk -v chr=$chr -v end=$end -v alt=$alt '{if($8<-1.3&&$6>1&&$3==alt){OFS="\t";print chr,end,$2,$3,$5,$6,$1}}'; done > summary/als_strict.mosaic.tsv
+
+	rm -rf candidate_check/temp
+
+	mkdir -p ANNOVAR
+	
+	cat summary/als_strict.mosaic.raw summary/als_strict.editing.raw | awk '{OFS="\t"; if($3==$5){alt=$7} if($3==$7){alt=$5} print $1,$2,$2,$3,alt}' | sort | uniq > ANNOVAR/als.all_candidate.input
+	annotate_variation.pl --geneanno --dbtype refgene --buildver hg38 --outfile ANNOVAR/als.all_candidate ANNOVAR/als.all_candidate.input ${REFERENCE_DIR}/human_annovar/
+	annotate_variation.pl --filter --dbtype ljb26_all -otherinfo --buildver hg38 --outfile ANNOVAR/als.all_candidate ANNOVAR/als.all_candidate.input ${REFERENCE_DIR}/human_annovar/
+	
+	cat <(cat ANNOVAR/als.all_candidate.hg38_ljb26_all_dropped | awk '{split($2,array,","); if(array[2]=="D"||array[4]=="D"){print $3"\t"$4}}') <(awk '$1=="splicing"' ANNOVAR/als.all_candidate.variant_function | cut -f3,4) <(awk '$2~"stop"' ANNOVAR/als.all_candidate.exonic_variant_function | cut -f4,5) | sort | uniq > ANNOVAR/als.all_candidate.deleterious
+	myjoin -F3,5 <(myjoin -m -F3,5,7 ANNOVAR/als.all_candidate.variant_function -f4,6,8 ANNOVAR/als.all_candidate.exonic_variant_function) -f1,2 ANNOVAR/als.all_candidate.deleterious | awk -F "\t" '{OFS="\t";if($1=="="){print $4,$6,$7,$8,$3,$10,$11,"deleterious"}if($1=="+"){print $4,$6,$7,$8,$3,$10,$11,"neutral"}}' > als.all_candidate.gene_anno.tsv
+	
+	cat als_id_clinical.tsv | cut -f1 | while read f; do cat rnaseq/coverageBed/$f.tsv | awk -v name=$f '{sum1+=$2*$3; sum2+=$3; if($2>=10){sum3+=$3}}END{OFS="\t"; print name,sum1/sum2,sum3}'; done > als_id_coverage.tsv
+}
+

@@ -1,0 +1,17 @@
+Category	Clinical	indivCnt	sum	pathogenicity_detailed
+C9 single mutation	ALS	29	291	C9 expansion
+Pathogenic single mutation	ALS	21	291	Pathogenic/Likely pathogenic
+VUS single mutation	ALS	19	291	Predicted pathogenic (VUS)
+C9+VUS	ALS	4	291	C9 + Predicted
+C9+Pathogenic	ALS	1	291	C9 + Pathogenic
+VUS+VUS	ALS	1	291	Multiple Predicted (VUS)
+No mut.	ALS	216	291	No mutation
+C9 single mutation	FTD	15	117	C9 expansion
+Pathogenic single mutation	FTD	14	117	Pathogenic/Likely pathogenic
+Pathogenic+VUS	FTD	3	117	Pathogenic + Predicted (VUS)
+VUS single mutation	FTD	3	117	Predicted pathogenic (VUS)
+C9+VUS	FTD	1	117	C9 + Predicted
+Pathogenic+Pathogenic	FTD	1	117	Multiple Pathogenic
+C9+Pathogenic	FTD	1	117	C9 + Pathogenic
+VUS+VUS	FTD	1	117	Multiple Predicted (VUS)
+No mut.	FTD	78	117	No mutation

@@ -1,0 +1,115 @@
+indivID	clinical	gene	inheritanceMode	pathogenicity	ALS_gene	chr	pos	ref	alt	varCnt	pathogenicity_known	pathogenicity_sub	pathogenicity_detailed
+S09492	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33039672	T	C	1	Pathogenic	Pathogenic	Pathogenic
+15179	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	2	Pathogenic	C9 expansion	C9+Predicted
+S14734	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33039672	T	C	1	Pathogenic	Pathogenic	Pathogenic
+HBFW	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+1012	FTD	MAPT	AD	Pathogenic	TRUE	17	44087755	C	T	1	Pathogenic	Pathogenic	Pathogenic
+TALS-CU36	ALS	MAPT	AD	Predicted	TRUE	17	44039763	G	C	1	No mut.	Predicted	Predicted
+JHU119	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+3088	ALS	OPTN	AD,AR	Predicted	TRUE	10	13158344	TG	T	1	No mut.	Predicted	Predicted
+3133	ALS	SETX	AD	Predicted	TRUE	9	135163625	G	A	1	No mut.	Predicted	Predicted
+5954	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+1300	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+1334	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+5491	ALS	SETX	AD	Predicted	TRUE	9	135140087	T	C	2	No mut.	Predicted	Predicted+Predicted
+1495	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+5151	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+1563	FTD	GRN	AD	Pathogenic	TRUE	17	42428448	CTG	C	2	Pathogenic	Pathogenic	Pathogenic+Predicted
+S10993	FTD	MAPT	AD	Pathogenic	TRUE	17	44087755	C	T	2	Pathogenic	Pathogenic	Pathogenic+Predicted
+1616	FTD	GRN	AD	Pathogenic	TRUE	17	42428793	C	T	1	Pathogenic	Pathogenic	Pathogenic
+1656	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+1656	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+1699	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+JHU102	ALS	FIG4	AD	Predicted	TRUE	6	110059637	TG	T	1	No mut.	Predicted	Predicted
+5212	ALS	SETX	AD	Predicted	TRUE	9	135153494	A	T	1	No mut.	Predicted	Predicted
+1700	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	2	Pathogenic	C9 expansion	C9+Pathogenic
+1700	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	2	Pathogenic	C9 expansion	C9+Pathogenic
+1719	FTD	GRN	AD	Predicted	TRUE	17	42427901	A	AC	1	No mut.	Predicted	Predicted
+1743	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	2	Pathogenic	C9 expansion	C9+Predicted
+1792	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+1798	ALS	TBK1	AD	Pathogenic	TRUE	12	64875680	A	G	1	Pathogenic	Pathogenic	Pathogenic
+1800	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33032096	C	T	1	Pathogenic	Pathogenic	Pathogenic
+1806	FTD	GRN	AD	Pathogenic	TRUE	17	42428793	C	T	1	Pathogenic	Pathogenic	Pathogenic
+1852	FTD	MAPT	AD	Pathogenic	TRUE	17	44087755	C	T	1	Pathogenic	Pathogenic	Pathogenic
+S09149	FTD	MAPT	AD	Pathogenic	TRUE	17	44087755	C	T	1	Pathogenic	Pathogenic	Pathogenic
+5868	ALS	NEK1	AD	Pathogenic	TRUE	4	170345819	G	C	1	Pathogenic	Pathogenic	Pathogenic
+1949	ALS	NEFH	AD,AR	Predicted	TRUE	22	29881797	A	C	1	No mut.	Predicted	Predicted
+JHU106	ALS	NEK1	AD	Pathogenic	TRUE	4	170506613	G	A	1	Pathogenic	Pathogenic	Pathogenic
+2022	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+2025	ALS	TBK1	AD	Predicted	TRUE	12	64860780	A	G	1	No mut.	Predicted	Predicted
+2036	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+2050	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+2064	FTD	GRN	AD	Predicted	TRUE	17	42427901	A	AC	1	No mut.	Predicted	Predicted
+2070	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+2093	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33032096	C	T	1	Pathogenic	Pathogenic	Pathogenic
+2109	FTD	MAPT	AD	Pathogenic	TRUE	17	44087755	C	T	1	Pathogenic	Pathogenic	Pathogenic
+2150	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33032096	C	T	1	Pathogenic	Pathogenic	Pathogenic
+2173	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33032096	C	T	1	Pathogenic	Pathogenic	Pathogenic
+2176	ALS	MATR3	AD	Predicted	TRUE	5	138658504	G	A	1	No mut.	Predicted	Predicted
+2269	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+2294	ALS	DCTN1	AD,AR	Predicted	TRUE	2	74595929	C	G	1	No mut.	Predicted	Predicted
+5789	ALS	NEFH	AD,AR	Predicted	TRUE	22	29879414	C	T	1	No mut.	Predicted	Predicted
+5781	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33040868	G	T	3	Pathogenic	Pathogenic	Pathogenic
+5778	ALS	VCP	AD	Pathogenic	TRUE	9	35065360	C	T	1	Pathogenic	Pathogenic	Pathogenic
+GBB-16-07	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+S08631	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+JHU120	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+GBB-18-07	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+S05992	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+NP133/17	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33039672	T	C	1	Pathogenic	Pathogenic	Pathogenic
+S07798	FTD	GRN	AD	Predicted	TRUE	17	42428443	AG	A	1	No mut.	Predicted	Predicted
+S13034	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+NP426/16	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+101	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33032096	C	T	1	Pathogenic	Pathogenic	Pathogenic
+118	ALS	FIG4	AD	Predicted	TRUE	6	110064350	T	C	1	No mut.	Predicted	Predicted
+S12404	FTD	DCTN1	AD,AR	Predicted	TRUE	2	74593111	C	G	4	No mut.	Predicted	Predicted+Predicted
+98	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	2	Pathogenic	C9 expansion	C9+Predicted
+NP032/16	ALS	NEK1	AD	Pathogenic	TRUE	4	170345819	G	C	1	Pathogenic	Pathogenic	Pathogenic
+124	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33039648	C	T	1	Pathogenic	Pathogenic	Pathogenic
+S07660	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+126	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+S14061	FTD	FIG4	AD	Predicted	TRUE	6	110059637	TG	T	1	No mut.	Predicted	Predicted
+83930	FTD	ANXA11	AD	Predicted	TRUE	10	81917489	G	C	1	No mut.	Predicted	Predicted
+JHU107	ALS	NEK1	AD	Pathogenic	TRUE	4	170506613	G	A	1	Pathogenic	Pathogenic	Pathogenic
+6195	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+NP016/15	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+117	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+129	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33032096	C	T	1	Pathogenic	Pathogenic	Pathogenic
+NP103/17	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+NP006/13	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+NP042/13	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+130	ALS	VCP	AD	Predicted	TRUE	9	35066707	G	T	1	No mut.	Predicted	Predicted
+94	ALS	TBK1	AD	Pathogenic	TRUE	12	64858234	C	T	1	Pathogenic	Pathogenic	Pathogenic
+6193	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	2	Pathogenic	C9 expansion	C9+Predicted
+NP101/10	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+NP101/10	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+NP150/10	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+NP008/11	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+NP008/11	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+NP051/12	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33039635	G	A	1	Pathogenic	Pathogenic	Pathogenic
+6207	FTD	GRN	AD	Predicted	TRUE	17	42426668	CTGG	C	1	No mut.	Predicted	Predicted
+NP009/14	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33039672	T	C	1	Pathogenic	Pathogenic	Pathogenic
+GWF15-07	ALS	TBK1	AD	Pathogenic	TRUE	12	64891516	T	C	1	Pathogenic	Pathogenic	Pathogenic
+6107	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+NP185/08	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33039672	T	C	1	Pathogenic	Pathogenic	Pathogenic
+GWF17-24	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+NP079/10	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33039635	G	A	1	Pathogenic	Pathogenic	Pathogenic
+6019	FTD	GRN	AD	Pathogenic	TRUE	17	42428147	T	A	2	Pathogenic	Pathogenic	Pathogenic+Predicted
+NP128/09	ALS	FUS	AD	Pathogenic	TRUE	16	31202752	C	T	1	Pathogenic	Pathogenic	Pathogenic
+6004	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+NP004/09	ALS	OPTN	AD,AR	Pathogenic	TRUE	10	13160910	A	T	1	Pathogenic	Pathogenic	Pathogenic
+5158	FTD	VCP	AD	Pathogenic	TRUE	9	35065252	C	T	1	Pathogenic	Pathogenic	Pathogenic
+GWF18-31	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	2	Pathogenic	C9 expansion	C9+Predicted
+NP147/15	FTD	VCP	AD	Predicted	TRUE	9	35065337	A	T	1	No mut.	Predicted	Predicted
+NP039/16	FTD	MAPT	AD	Predicted	TRUE	17	44101380	C	T	1	No mut.	Predicted	Predicted
+NP025/18	FTD	TARDBP	AD	Pathogenic	TRUE	1	11082325	G	A	1	Pathogenic	Pathogenic	Pathogenic
+GWF14-04	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+S16300	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+JHU92	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+HBDO	FTD	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+GWF15-09	ALS	C9orf72	NA	Pathogenic	TRUE	-	-	-	-	1	Pathogenic	C9 expansion	C9 expansion
+NP092/18	ALS	SOD1	AD,AR	Pathogenic	TRUE	21	33039672	T	C	1	Pathogenic	Pathogenic	Pathogenic
+GWF19-35	ALS	OPTN	AD,AR	Predicted	TRUE	10	13167998	AATAATGC	A	1	No mut.	Predicted	Predicted
+921	FTD	GRN	AD	Pathogenic	TRUE	17	42427630	TAGTC	T	1	Pathogenic	Pathogenic	Pathogenic
+TALS-CU19	ALS	OPTN	AD,AR	Predicted	TRUE	10	13152406	T	C	1	No mut.	Predicted	Predicted
+990	FTD	GRN	AD	Pathogenic	TRUE	17	42428168	CGTGA	C	2	Pathogenic	Pathogenic	Pathogenic+Predicted
